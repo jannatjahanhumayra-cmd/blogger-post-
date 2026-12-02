@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Blogger Studio</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body><main class="wrap">
+<header><div class="brand">✦ AI Blogger Studio</div><p>Gemini-powered Blogger publishing dashboard</p></header>
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}
+<div class="notice {{category}}">{{message}}</div>{% endfor %}{% endwith %}
+<section class="panel">
+<h2>১. Gemini API সংযোগ</h2>
+<form method="post" action="{{url_for('save_gemini')}}">
+<label>Gemini API Key</label><input type="password" name="gemini_key" placeholder="Paste your Gemini API key" autocomplete="off">
+<label>Gemini Model</label><input name="gemini_model" value="{{model}}" required>
+<button type="submit">Save Gemini Settings</button>
+<p class="muted">{% if has_gemini %}API Key সংরক্ষিত আছে।{% else %}এখনো API Key যোগ করা হয়নি।{% endif %} Key কখনো কাউকে শেয়ার করবে না।</p>
+</form></section>
+<section class="panel">
+<h2>২. Blogger Account</h2>
+{% if connected %}
+<p class="status">● Google Account সংযুক্ত</p>
+<form method="post" action="{{url_for('disconnect')}}"><button class="secondary" type="submit">Disconnect from this tool</button></form>
+{% else %}
+<p class="muted">নিজের Google Account দিয়ে নিরাপদে অনুমতি দাও। Gmail পাসওয়ার্ড এই ওয়েবসাইটে দিতে হবে না।</p>
+<a class="google" href="{{url_for('google_connect')}}">G  Continue with Google</a>
+{% endif %}
+</section>
+{% if connected %}
+<section class="panel">
+<h2>৩. Blogger Website নির্বাচন</h2>
+<form method="post" action="{{url_for('publish')}}">
+<label>তোমার Blogger Website</label><select name="blog_id" required>
+<option value="">-- Select Blog --</option>{% for blog in blogs %}
+<option value="{{blog.id}}">{{blog.name}} ({{blog.url}})</option>{% endfor %}
+</select>
+<label>পোস্টের মূল Title</label><input name="title" required placeholder="যেমন: Beginner's Guide to Technology">
+<label>কয়টি পোস্ট তৈরি করবে? (১–১০)</label><input type="number" name="count" min="1" max="10" value="1" required>
+<label>Gemini-কে নির্দেশনা / Topic</label><textarea name="instructions" rows="5" required placeholder="কী বিষয়ে লিখবে, কোন বিষয়গুলো অন্তর্ভুক্ত করবে..."></textarea>
+<div class="two">
+<div><label>ভাষা</label><select name="language"><option>English</option><option>বাংলা</option><option>Hindi</option></select></div>
+<div><label>প্রতি পোস্টের দৈর্ঘ্য (শব্দ)</label><input type="number" name="length" min="200" max="3000" value="800"></div>
+</div>
+<label>পোস্টের অবস্থা</label><select name="publish_mode"><option value="draft">Draft (প্রস্তাবিত)</option><option value="publish">Publish Now</option></select>
+<button type="submit" onclick="return confirm('নির্বাচিত ব্লগে নতুন পোস্ট তৈরি করতে চাও?')">✦ Generate & Create Posts</button>
+<p class="muted">প্রথমে Draft ব্যবহার করে লেখা যাচাই করো। একবারে সর্বোচ্চ ১০টি পোস্ট।</p>
+</form></section>
+{% endif %}
+<section class="panel small"><h3>নিরাপত্তা সীমা</h3><p>এই প্রজেক্টে পুরোনো পোস্ট দেখা, সম্পাদনা, আপডেট বা মুছে ফেলার কোনো ফিচার নেই। শুধু নতুন পোস্ট তৈরি করার API call আছে।</p></section>
+<footer>AI Blogger Studio · Personal publishing tool</footer>
+</main></body></html>
